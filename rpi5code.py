@@ -494,10 +494,6 @@ class PhoneDetector:
                     phone_detected = data.get("detected", False)
                     monitoring_enabled = data.get("enabled", True)
 
-                    if phone_detected and monitoring_enabled:
-                        self.buzzer.on()
-                    else:
-                        self.buzzer.off()
             except requests.exceptions.RequestException as e:
                 print(f"Error in API loop: {e}")
 
