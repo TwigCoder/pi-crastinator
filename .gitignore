@@ -1,0 +1,7 @@
+.env
+/bin
+/include
+/lib
+.DS_STORE
+/.ropeproject
+pyvenv.cfg

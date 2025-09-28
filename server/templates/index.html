@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Pi-crastinator - Task Manager</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: "Times New Roman", "Georgia", "Baskerville", serif;
+                background: #fafafa;
+                min-height: 100vh;
+                color: #1a1a1a;
+                line-height: 1.6;
+            }
+
+            .container {
+                max-width: 700px;
+                margin: 0 auto;
+                padding: 1.5rem;
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 2rem;
+            }
+
+            .header h1 {
+                color: #1a1a1a;
+                font-size: 1.875rem;
+                font-weight: 400;
+                margin-bottom: 0.25rem;
+                font-style: italic;
+            }
+
+            .header p {
+                color: #666;
+                font-size: 0.9rem;
+                font-weight: 300;
+            }
+
+            .main-content {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .card {
+                background: white;
+                border: 1px solid #e5e5e5;
+                border-radius: 1.25rem;
+                padding: 1.5rem;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            }
+
+            .card h2 {
+                font-size: 1.25rem;
+                margin-bottom: 1.25rem;
+                color: #1a1a1a;
+                font-weight: 400;
+                font-style: italic;
+            }
+
+            .form-group {
+                margin-bottom: 1.25rem;
+            }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 0.375rem;
+                font-weight: 400;
+                color: #333;
+                font-size: 0.875rem;
+            }
+
+            .form-control {
+                width: 100%;
+                padding: 0.625rem 0.875rem;
+                border: 1px solid #d1d1d1;
+                border-radius: 0.75rem;
+                font-size: 0.875rem;
+                font-family: inherit;
+                transition: border-color 0.2s ease;
+                background: #fefefe;
+            }
+
+            .form-control:focus {
+                outline: none;
+                border-color: #1a1a1a;
+                background: white;
+            }
+
+            .btn {
+                background: #1a1a1a;
+                color: white;
+                border: none;
+                padding: 0.625rem 1.25rem;
+                border-radius: 0.75rem;
+                font-size: 0.875rem;
+                font-weight: 400;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                text-decoration: none;
+                display: inline-block;
+                text-align: center;
+                font-family: inherit;
+            }
+
+            .btn:hover {
+                background: #333;
+                transform: translateY(-1px);
+            }
+
+            .btn-sm {
+                padding: 0.375rem 0.75rem;
+                font-size: 0.8125rem;
+            }
+
+            .btn-success {
+                background: #2d5a27;
+            }
+
+            .btn-success:hover {
+                background: #3d7536;
+            }
+
+            .btn-danger {
+                background: #7a2e2e;
+            }
+
+            .btn-danger:hover {
+                background: #8f3c3c;
+            }
+
+            .btn-secondary {
+                background: #666;
+            }
+
+            .btn-secondary:hover {
+                background: #777;
+            }
+
+            .task-list {
+                max-height: 350px;
+                overflow-y: auto;
+            }
+
+            .task-item {
+                background: #fafafa;
+                border: 1px solid #eee;
+                border-radius: 1rem;
+                padding: 1rem;
+                margin-bottom: 0.75rem;
+                transition: all 0.2s ease;
+            }
+
+            .task-item:hover {
+                border-color: #ccc;
+                background: white;
+            }
+
+            .task-item.completed {
+                opacity: 0.5;
+                background: #f8f9f8;
+                border-color: #2d5a27;
+            }
+
+            .task-item.active {
+                background: #f5f5f5;
+                border-color: #1a1a1a;
+                border-width: 2px;
+            }
+
+            .task-header {
+                display: flex;
+                justify-content: between;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            }
+
+            .task-name {
+                font-weight: 400;
+                font-size: 1rem;
+                flex: 1;
+            }
+
+            .task-duration {
+                background: #1a1a1a;
+                color: white;
+                padding: 0.25rem 0.625rem;
+                border-radius: 0.625rem;
+                font-size: 0.8125rem;
+                font-weight: 400;
+            }
+
+            .task-meta {
+                color: #666;
+                font-size: 0.8125rem;
+                margin-bottom: 0.75rem;
+                font-style: italic;
+            }
+
+            .task-actions {
+                display: flex;
+                gap: 0.375rem;
+                flex-wrap: wrap;
+            }
+
+            .current-task {
+                background: white;
+                border: 1px solid #e5e5e5;
+                border-radius: 1.25rem;
+                padding: 1.5rem;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+                margin-bottom: 1.5rem;
+                text-align: center;
+            }
+
+            .current-task h3 {
+                font-size: 1rem;
+                margin-bottom: 0.75rem;
+                color: #666;
+                font-weight: 400;
+                font-style: italic;
+            }
+
+            .current-task-name {
+                font-size: 1.25rem;
+                font-weight: 400;
+                color: #1a1a1a;
+                margin-bottom: 0.375rem;
+            }
+
+            .current-task-duration {
+                color: #666;
+                font-size: 1rem;
+                font-weight: 400;
+            }
+
+            .timer-display {
+                background: white;
+                border: 1px solid #e5e5e5;
+                border-radius: 1.25rem;
+                padding: 2rem;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+                margin-bottom: 1.5rem;
+                text-align: center;
+            }
+
+            .timer-countdown {
+                font-size: 3rem;
+                font-weight: 300;
+                color: #1a1a1a;
+                margin-bottom: 1rem;
+                font-family: "Courier New", monospace;
+            }
+
+            .timer-status {
+                font-size: 1.125rem;
+                color: #666;
+                margin-bottom: 1.5rem;
+                font-style: italic;
+            }
+
+            .timer-status.break-time {
+                color: #2d5a27;
+            }
+
+            .timer-controls {
+                display: flex;
+                justify-content: center;
+                gap: 0.75rem;
+                flex-wrap: wrap;
+            }
+
+            .progress-ring {
+                transform: rotate(-90deg);
+                margin-bottom: 1rem;
+            }
+
+            .progress-ring-circle {
+                transition: stroke-dashoffset 0.35s;
+                transform-origin: 50% 50%;
+            }
+
+            .session-counter {
+                font-size: 0.875rem;
+                color: #999;
+                margin-top: 0.5rem;
+                font-style: italic;
+            }
+
+            .status-indicator {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                width: 16px;
+                height: 16px;
+                border-radius: 50%;
+                background: #2d5a27;
+                border: 2px solid white;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+                transition: all 0.3s ease;
+                cursor: pointer;
+                z-index: 1000;
+            }
+
+            .status-indicator.phone-detected {
+                background: #7a2e2e;
+                animation: pulse 1s infinite;
+            }
+
+            .status-indicator.disabled {
+                background: #999;
+            }
+
+            @keyframes pulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(122, 46, 46, 0.7);
+                }
+                70% {
+                    box-shadow: 0 0 0 8px rgba(122, 46, 46, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(122, 46, 46, 0);
+                }
+            }
+
+            .empty-state {
+                text-align: center;
+                color: #999;
+                padding: 1.5rem;
+                font-style: italic;
+                font-size: 0.875rem;
+            }
+
+            @media (max-width: 768px) {
+                .main-content {
+                    grid-template-columns: 1fr;
+                }
+
+                .container {
+                    padding: 1rem;
+                }
+
+                .card {
+                    padding: 1.25rem;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <h1>Pi-crastinator</h1>
+                <p>
+                    Stay productive with smart task management and distraction
+                    monitoring
+                </p>
+            </div>
+
+            {% if current_task %}
+            <div class="current-task">
+                <h3>Currently Working On</h3>
+                <div class="current-task-name">{{ current_task.name }}</div>
+                <div class="current-task-duration">Pomodoro Session</div>
+            </div>
+            {% endif %}
+
+            <!-- Timer Display -->
+            <div class="timer-display" id="timerDisplay" style="display: none">
+                <svg class="progress-ring" width="120" height="120">
+                    <circle
+                        class="progress-ring-track"
+                        cx="60"
+                        cy="60"
+                        r="54"
+                        stroke="#f0f0f0"
+                        stroke-width="4"
+                        fill="transparent"
+                    />
+                    <circle
+                        class="progress-ring-circle"
+                        cx="60"
+                        cy="60"
+                        r="54"
+                        stroke="#1a1a1a"
+                        stroke-width="4"
+                        fill="transparent"
+                        stroke-dasharray="339.292"
+                        stroke-dashoffset="0"
+                    />
+                </svg>
+                <div class="timer-countdown" id="timerCountdown">25:00</div>
+                <div class="timer-status" id="timerStatus">Ready to focus</div>
+                <div class="timer-controls">
+                    <button class="btn btn-sm" id="primaryTimerBtn">
+                        Start Work
+                    </button>
+                    <button class="btn btn-sm btn-danger" id="stopTimerBtn">
+                        Stop
+                    </button>
+                </div>
+                <div class="session-counter" id="sessionCounter">Session 0</div>
+            </div>
+
+            <div class="main-content">
+                <div class="card">
+                    <h2>Add New Task</h2>
+                    <form action="/add-task" method="POST">
+                        <div class="form-group">
+                            <label for="task_name">Task Name</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="task_name"
+                                name="task_name"
+                                required
+                                placeholder="e.g., Study Physics Chapter 5"
+                            />
+                        </div>
+                        <button type="submit" class="btn">Add Task</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h2>Task Queue</h2>
+                    <div class="task-list">
+                        {% if tasks %} {% for task in tasks %}
+                        <div
+                            class="task-item {% if task.completed %}completed{% endif %} {% if current_task and current_task.id == task.id %}active{% endif %}"
+                        >
+                            <div class="task-header">
+                                <div class="task-name">{{ task.name }}</div>
+                                <div class="task-duration">25m</div>
+                            </div>
+                            <div class="task-meta"><br /></div>
+                            <div class="task-actions">
+                                {% if not task.completed %} {% if not
+                                current_task or current_task.id != task.id %}
+                                <a
+                                    href="/start-task/{{ task.id }}"
+                                    class="btn btn-sm"
+                                    >Start</a
+                                >
+                                {% endif %}
+                                <a
+                                    href="/complete-task/{{ task.id }}"
+                                    class="btn btn-sm btn-success"
+                                    >Complete</a
+                                >
+                                {% endif %}
+                                <a
+                                    href="/delete-task/{{ task.id }}"
+                                    class="btn btn-sm btn-danger"
+                                    >Delete</a
+                                >
+                            </div>
+                        </div>
+                        {% endfor %} {% else %}
+                        <div class="empty-state">
+                            No tasks yet. Add your first task to get started!
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Phone Detection Status Indicator -->
+        <div
+            class="status-indicator"
+            id="phoneStatus"
+            title="Phone Detection Status"
+        ></div>
+
+        <script>
+            let timerInterval;
+            let taskUpdateInterval;
+            let taskElement = document.getElementById("currentTask");
+            document.addEventListener("DOMContentLoaded", () => {
+                updateTaskList();
+                taskUpdateInterval = setInterval(updateTaskList, 1000);
+            });
+
+            function formatTime(seconds) {
+                const minutes = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${minutes.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+            }
+
+            function updateProgressRing(remaining, duration) {
+                const circle = document.querySelector(".progress-ring-circle");
+                const circumference = 2 * Math.PI * 54;
+                const progress = remaining / duration;
+                const offset = circumference * (1 - progress);
+                circle.style.strokeDashoffset = offset;
+            }
+
+            function updateTimerDisplay() {
+                fetch("/api/timer-status")
+                    .then((response) => response.json())
+                    .then((data) => {
+                        const timerDisplay =
+                            document.getElementById("timerDisplay");
+                        const countdown =
+                            document.getElementById("timerCountdown");
+                        const status = document.getElementById("timerStatus");
+                        const sessionCounter =
+                            document.getElementById("sessionCounter");
+                        const primaryBtn =
+                            document.getElementById("primaryTimerBtn");
+                        const circle = document.querySelector(
+                            ".progress-ring-circle",
+                        );
+
+                        if (
+                            data.active ||
+                            (!data.active && data.session_count > 0)
+                        ) {
+                            timerDisplay.style.display = "block";
+                            countdown.textContent = formatTime(data.remaining);
+                            sessionCounter.textContent = `Session ${data.session_count}`;
+
+                            if (data.active) {
+                                if (data.is_break) {
+                                    status.textContent =
+                                        data.session_count % 4 === 0
+                                            ? "Long Break Time"
+                                            : "Short Break Time";
+                                    status.className =
+                                        "timer-status break-time";
+                                    circle.style.stroke = "#2d5a27";
+                                    primaryBtn.textContent = "Skip to Work";
+                                    primaryBtn.className = "btn btn-sm";
+                                } else {
+                                    status.textContent = "Focus Time";
+                                    status.className = "timer-status";
+                                    circle.style.stroke = "#1a1a1a";
+                                    primaryBtn.textContent = "Skip to Break";
+                                    primaryBtn.className =
+                                        "btn btn-sm btn-secondary";
+                                }
+
+                                updateProgressRing(
+                                    data.remaining,
+                                    data.duration,
+                                );
+
+                                if (data.remaining === 0) {
+                                    if (data.is_break) {
+                                        status.textContent =
+                                            "Break finished! Ready for next session";
+                                        primaryBtn.textContent = "Start Work";
+                                        primaryBtn.className = "btn btn-sm";
+                                    } else {
+                                        setTimeout(updateTimerDisplay, 1000);
+                                    }
+                                }
+                            } else {
+                                if (data.is_break) {
+                                    status.textContent = "Ready for break";
+                                    primaryBtn.textContent = "Start Break";
+                                    primaryBtn.className = "btn btn-sm";
+                                } else {
+                                    status.textContent = "Ready for work";
+                                    primaryBtn.textContent = "Start Work";
+                                    primaryBtn.className =
+                                        "btn btn-sm btn-secondary";
+                                }
+                                circle.style.strokeDashoffset = "339.292";
+                            }
+                        } else {
+                            timerDisplay.style.display = "block";
+                            countdown.textContent = "25:00";
+                            status.textContent = "Ready to focus";
+                            status.className = "timer-status";
+                            sessionCounter.textContent = "Session 0";
+                            primaryBtn.textContent = "Start Work";
+                            primaryBtn.className = "btn btn-sm";
+                            circle.style.stroke = "#1a1a1a";
+                            circle.style.strokeDashoffset = "339.292";
+                        }
+                    })
+                    .catch((error) =>
+                        console.log("Error updating timer:", error),
+                    );
+            }
+
+            function controlTimer(action) {
+                fetch("/api/pico", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ action: action }),
+                })
+                    .then((response) => response.json())
+                    .then((data) => {
+                        console.log(
+                            "Debug: Timer control action response:",
+                            data,
+                        );
+                        updateTaskList();
+                        updateTimerDisplay();
+                    })
+                    .catch((error) =>
+                        console.log("Error updating timer:", error),
+                    );
+            }
+
+            function updateTaskList() {
+                fetch("/api/current-task")
+                    .then((response) => response.json())
+                    .then((data) => {
+                        const taskName = data.task
+                            ? data.task.name
+                            : "No active task";
+                        if (taskElement) {
+                            taskElement.textContent = `Current Task: ${taskName}`;
+                        }
+                        console.log("Updated task element with:", taskName);
+                    })
+                    .catch((error) =>
+                        console.log("Error updating task list:", error),
+                    );
+            }
+
+            // Clear intervals when the page is unloaded
+            window.addEventListener("beforeunload", () => {
+                clearInterval(taskUpdateInterval);
+            });
+
+            function handlePrimaryButton() {
+                fetch("/api/timer-status")
+                    .then((response) => response.json())
+                    .then((data) => {
+                        if (data.active) {
+                            controlTimer("skip_period");
+                        } else {
+                            controlTimer("skip_period");
+                        }
+                    })
+                    .catch((error) =>
+                        console.log("Error handling primary button:", error),
+                    );
+            }
+
+            document
+                .getElementById("primaryTimerBtn")
+                .addEventListener("click", handlePrimaryButton);
+            document
+                .getElementById("stopTimerBtn")
+                .addEventListener("click", () =>
+                    controlTimer("end_task_early"),
+                );
+
+            function updatePhoneStatus() {
+                fetch("/api/phone-status")
+                    .then((response) => response.json())
+                    .then((data) => {
+                        const indicator =
+                            document.getElementById("phoneStatus");
+                        indicator.className = "status-indicator";
+
+                        if (!data.enabled) {
+                            indicator.classList.add("disabled");
+                            indicator.title =
+                                "Phone Detection Disabled - Click to Enable";
+                        } else if (data.detected) {
+                            indicator.classList.add("phone-detected");
+                            indicator.title = "Phone Detected! Put it away!";
+                        } else {
+                            indicator.title = "No Phone Detected - Good Job!";
+                        }
+                    })
+                    .catch((error) =>
+                        console.log("Error updating phone status:", error),
+                    );
+            }
+
+            document
+                .getElementById("phoneStatus")
+                .addEventListener("click", function () {
+                    fetch("/api/toggle-anti-phone", { method: "POST" })
+                        .then((response) => response.json())
+                        .then((data) => {
+                            updatePhoneStatus();
+                        })
+                        .catch((error) =>
+                            console.log("Error toggling anti-phone:", error),
+                        );
+                });
+
+            setInterval(() => {
+                updateTimerDisplay();
+                updatePhoneStatus();
+            }, 1000);
+
+            updateTimerDisplay();
+            updatePhoneStatus();
+        </script>
+    </body>
+</html>
